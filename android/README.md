@@ -1,6 +1,6 @@
 # Android ラッパー
 
-`prototype/Workout_Timer_v9.html` を WebView で包んだ最小の Android アプリです。ネットワーク通信は遮断し、端末内だけで動きます。
+`web/index.html` を WebView で包んだ最小の Android アプリです。ネットワーク通信は遮断し、端末内だけで動きます。
 
 ## APK の作り方
 

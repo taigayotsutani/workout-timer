@@ -1,0 +1,245 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>筋トレタイマー</title><style>
+:root{--bg:#101113;--surface:#181a1d;--line:#2a2d32;--ink:#f1f2f3;--dim:#a2a8af;--accent:#d9480f;color-scheme:dark}
+body.light{--bg:#f4f3ef;--surface:#fff;--line:#dcdad2;--ink:#17181a;--dim:#5b6066;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,'Noto Sans JP',sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:14px 20px 96px;min-height:100vh}
+.hidden{display:none!important}
+.dim,small{color:var(--dim)}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px}
+header.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.02em}
+.icon{width:44px;height:44px;border:0;background:none;color:var(--ink);border-radius:10px;display:grid;place-items:center}
+h2{font-size:13px;font-weight:600;color:var(--dim);margin:28px 0 4px;letter-spacing:.06em}
+.title2{font-size:20px;font-weight:600;color:var(--ink);letter-spacing:0;margin:8px 0 18px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;background:var(--accent);color:#fff;padding:13px 18px;font-weight:600}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:transparent;border:1px solid #6a312b;color:#ff7b6b}
+.btn.small{padding:8px 14px;font-size:14px;min-width:64px}
+.btn.big{display:block;width:100%;padding:18px;font-size:18px;border-radius:12px;margin-top:22px}
+.btn:active{filter:brightness(.9)}
+.text{background:none;border:0;padding:10px 8px;color:var(--ink)}
+.text.sm{font-size:14px;color:var(--dim)}
+.hero{padding:26px 0 8px}
+.hero .lead{font-size:13px;color:var(--dim)}
+.heroNum{font-size:88px;line-height:1.05;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.heroNum small{font-size:22px;font-weight:400;margin-left:6px}
+.item{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item .grow{flex:1;min-width:0}
+.item b{display:block;font-weight:600}
+.item small{display:block;font-size:13px}
+.empty{padding:14px 0;margin:0;font-size:14px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+input,select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:12px;font:inherit}
+.field{margin:0 0 16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.actions .btn{flex:1}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setting label{margin:0;font-size:16px;color:var(--ink)}
+.setting input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;padding:0;border:0;flex:none}
+.setting input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.setting input[type=checkbox]:checked{background:var(--accent)}
+.setting input[type=checkbox]:checked::after{transform:translateX(20px)}
+.block{padding:14px 0;border-bottom:1px solid var(--line)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent)}
+.note{font-size:13px;color:var(--dim);margin:18px 0 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:1;border:0;background:none;color:var(--dim);padding:15px 0 16px;font-size:14px;position:relative}
+.tabs button.active{color:var(--ink);font-weight:600}
+.tabs button.active::before{content:'';position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--accent)}
+body.running .tabs,body.running header.top,body.running .note.foot{display:none}
+/* running */
+#runner{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;padding:16px 24px 22px;background:#4a4f57;color:#fff;transition:background .25s}
+body[data-phase=work] #runner{background:#c2410c}
+body[data-phase=rest] #runner{background:#1d4e89}
+body[data-phase=cycleRest] #runner{background:#17696a}
+#runner.hidden{display:none!important}
+.rbar{height:4px;background:rgba(255,255,255,.25);border-radius:2px;overflow:hidden;margin-bottom:8px}
+#progressBar{height:100%;width:0;background:#fff}
+.rtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;opacity:.9}
+.rtop .text{color:#fff;font-size:15px}
+.rmid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.status{font-size:30px;font-weight:600;letter-spacing:.12em}
+#clock{font-size:min(31vw,150px);line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+body.paused #clock{opacity:.5}
+.rsub{font-size:17px;opacity:.9;margin-top:6px}
+.rstats{display:flex;justify-content:space-around;padding:18px 0;border-top:1px solid rgba(255,255,255,.25)}
+.rstats div{text-align:center}
+.rstats span{display:block;font-size:13px;opacity:.85}
+.rstats b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.rctl{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px}
+.rb{border:0;border-radius:14px;padding:20px 0;background:rgba(255,255,255,.18);color:#fff;font-size:17px;font-weight:600}
+.rb.main{background:#fff;color:#111}
+.rsec{display:flex;justify-content:space-between;margin-top:6px}
+.rsec .text{color:#fff;font-size:14px;opacity:.9}
+/* calendar */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.summary div{padding:8px 0 14px}
+.summary b{display:block;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.summary span{font-size:12px;color:var(--dim)}
+.calendar-nav{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.cal-arrow{width:44px;height:44px;border:1px solid var(--line);background:none;border-radius:10px;font-size:22px;color:var(--ink)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.weekday{text-align:center;font-size:12px;color:var(--dim);padding:6px 0}
+.cal-day{min-height:54px;background:none;border:1px solid transparent;border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-variant-numeric:tabular-nums}
+.cal-day.today{border-color:var(--dim)}
+.cal-day.selected{background:var(--surface);border-color:var(--line)}
+.category-dots{display:flex;gap:3px;justify-content:center;min-height:9px;margin-top:3px}
+.category-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.category-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0;font-size:12px;color:var(--dim)}
+.category-legend span{display:flex;align-items:center;gap:6px}
+.calendar-note{font-size:12px;color:var(--dim);margin:6px 0 14px}
+.day-details{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.day-entry{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.entry-tag{font-weight:600}
+#confirmOverlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:center;justify-content:center;padding:24px}
+#confirmDialog{width:min(100%,340px);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+#confirmDialog b{font-weight:600;font-size:17px;line-height:1.5}
+#confirmDialog .actions{margin-top:20px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,12px);background:#2b2e33;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style></head><body><main>
+<header class="top"><h1>筋トレタイマー</h1><button class="icon" aria-label="設定" onclick="show('settings')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="15" cy="6" r="2.3" fill="var(--bg)"/><circle cx="8" cy="12" r="2.3" fill="var(--bg)"/><circle cx="13" cy="18" r="2.3" fill="var(--bg)"/></svg></button></header>
+
+<section id="home">
+ <div class="hero">
+  <div class="lead">前回と同じ設定ですぐ始める</div>
+  <div class="heroNum"><span id="quickNum">30</span><small>秒 運動</small></div>
+  <div class="dim" id="quickMeta"></div>
+  <button class="btn big" id="resumeHome" style="display:none" onclick="show('runner')">実行中のタイマーに戻る</button>
+  <button class="btn big" id="quickStartBtn" onclick="startQuick()">スタート</button>
+ </div>
+ <h2>メニュー</h2><div id="presets"></div>
+ <h2>自分のタイマー</h2><div id="saved"></div>
+ <div class="actions" style="margin-top:20px"><button class="btn secondary" onclick="editNew()">新しく作る</button></div>
+</section>
+
+<section id="editor" class="hidden">
+ <p class="title2" id="editorTitle">タイマーを作る</p>
+ <div class="field"><label>名前</label><input id="name" maxlength="45" value="My Workout"></div>
+ <div class="field"><label>種類（カレンダーの色になります）</label><select id="category"><option value="hiit">HIIT</option><option value="strength">筋トレ</option><option value="stretch">ストレッチ</option><option value="tabata">タバタ</option><option value="other">その他</option></select></div>
+ <div class="fields">
+  <div class="field"><label>準備（秒）</label><input id="prep" type="number" inputmode="numeric" min="0" max="300" value="10"></div>
+  <div class="field"><label>運動（秒）</label><input id="work" type="number" inputmode="numeric" min="1" max="3600" value="30"></div>
+  <div class="field"><label>休憩（秒）</label><input id="rest" type="number" inputmode="numeric" min="0" max="1800" value="10"></div>
+  <div class="field"><label>サイクル間の休憩（秒）</label><input id="cycleRest" type="number" inputmode="numeric" min="0" max="1800" value="30"></div>
+  <div class="field"><label>ラウンド数</label><input id="rounds" type="number" inputmode="numeric" min="1" max="100" value="8"></div>
+  <div class="field"><label>サイクル数</label><input id="cycles" type="number" inputmode="numeric" min="1" max="50" value="1"></div>
+ </div>
+ <p class="dim" id="duration"></p>
+ <div class="actions"><button class="btn" onclick="saveEditor()">保存</button><button class="btn secondary" onclick="startEditor()">保存せず開始</button></div>
+ <div class="actions hidden" id="editorExtra"><button class="btn secondary" onclick="dupEditing()">複製</button><button class="btn danger" onclick="delEditing()">削除</button></div>
+ <div class="actions"><button class="btn secondary" onclick="show('home')">戻る</button></div>
+</section>
+
+<section id="runner" class="hidden">
+ <div class="rbar"><div id="progressBar"></div></div>
+ <div class="rtop"><span id="runName">Workout</span><button class="text" onclick="exitRun()">終了</button></div>
+ <div class="rmid"><div class="status" id="phase">準備</div><div id="clock">00:10</div><div class="rsub" id="phaseSub"></div></div>
+ <div class="rstats">
+  <div><span>ラウンド</span><b id="roundStat">1 / 8</b></div>
+  <div id="cycleBox"><span>サイクル</span><b id="cycleStat">1 / 1</b></div>
+  <div><span>全体の残り</span><b id="totalRemaining">--:--</b></div>
+ </div>
+ <div class="rctl"><button class="rb" onclick="previous()">前へ</button><button class="rb main" id="pauseBtn" onclick="togglePause()">一時停止</button><button class="rb" onclick="skip()">次へ</button></div>
+ <div class="rsec"><button class="text" onclick="extend()">＋10秒</button><button class="text" onclick="resetRun()">最初からやり直す</button></div>
+</section>
+
+<section id="settings" class="hidden">
+ <p class="title2">設定</p>
+ <div class="setting"><label for="soundOn">効果音</label><input id="soundOn" type="checkbox" checked></div>
+ <div class="block"><label>効果音の種類</label><select id="soundType"><option value="digital">標準</option><option value="arcade">高めのゲーム音</option><option value="pulse">低めのパルス</option><option value="retro">レトロ（8bit）</option><option value="alert">アラート</option></select>
+  <div style="height:12px"></div><label>音量</label><input id="volume" type="range" min="0" max="100" value="60">
+  <div class="actions"><button class="btn secondary small" onclick="previewSound()">試し聴き</button></div></div>
+ <div class="setting"><label for="tickOn">残り5秒のカチカチ音</label><input id="tickOn" type="checkbox" checked></div>
+ <div class="setting"><label for="voiceOn">音声ガイド</label><input id="voiceOn" type="checkbox" checked></div>
+ <div class="block"><label>声の種類（端末にある音声によります）</label><select id="voiceType"><option value="female">女性の声を優先</option><option value="male">男性の声を優先</option></select>
+  <div style="height:12px"></div><label>話す速さ</label><input id="voiceRate" type="range" min="0.6" max="1.5" step="0.1" value="1">
+  <div class="actions"><button class="btn secondary small" onclick="speak('スタート')">試し聴き</button></div></div>
+ <div class="setting"><label for="countdownVoice">最後の3秒を声でカウント</label><input id="countdownVoice" type="checkbox" checked></div>
+ <div class="setting"><label for="vibration">振動</label><input id="vibration" type="checkbox" checked></div>
+ <div class="setting"><label for="light">明るい配色</label><input id="light" type="checkbox"></div>
+ <div class="block"><label>音声の言語</label><select id="language"><option value="ja">日本語</option><option value="en">English</option></select></div>
+ <div class="actions" style="margin-top:20px"><button class="btn" onclick="saveSettings()">保存して戻る</button></div>
+ <p class="note">タイマー中は画面が消えません。アプリを閉じるとタイマーは止まります。</p>
+</section>
+
+<section id="history" class="hidden">
+ <p class="title2">カレンダー</p>
+ <div class="summary"><div><b id="monthWorkouts">0</b><span>今月の完了</span></div><div><b id="monthTime">0分</b><span>今月の運動時間</span></div><div><b id="streakDays">0日</b><span>連続日数</span></div></div>
+ <div class="calendar-nav"><button class="cal-arrow" onclick="changeMonth(-1)" aria-label="前の月">&lsaquo;</button><strong id="calendarMonth"></strong><button class="cal-arrow" onclick="changeMonth(1)" aria-label="次の月">&rsaquo;</button></div>
+ <div id="calendarGrid" class="calendar-grid"></div>
+ <div class="category-legend" id="categoryLegend"></div>
+ <p class="calendar-note">最後まで終えたトレーニングだけが記録されます。途中で終了したものは付きません。</p>
+ <div id="calendarDayDetails" class="day-details"></div>
+</section>
+</main>
+<div id="confirmOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="confirmText"><div id="confirmDialog"><b id="confirmText"></b><div class="actions"><button class="btn secondary" onclick="resolveConfirm(false)">キャンセル</button><button class="btn danger" id="confirmOk" onclick="resolveConfirm(true)">終了</button></div></div></div>
+<div id="toast"></div>
+<nav class="tabs"><button onclick="showTimerTab()" id="tab-home" class="active">タイマー</button><button onclick="show('history')" id="tab-history">カレンダー</button></nav>
+<script>
+const $=id=>document.getElementById(id), get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('記録を保存できません');return false}};let timers=get('wt_timers',[]),history=get('wt_history',[]),editing=null,run=null,tick=null,audio=null;const fields=['name','category','prep','work','rest','cycleRest','rounds','cycles'];const CATEGORIES={hiit:{label:'HIIT',color:'#42da86'},strength:{label:'筋トレ',color:'#ffcb45'},stretch:{label:'ストレッチ',color:'#5faaff'},tabata:{label:'タバタ',color:'#d19bff'},other:{label:'その他',color:'#ff889f'}};function categoryOf(t){return CATEGORIES[t.category]?t.category:(/tabata|タバタ/i.test(t.name)?'tabata':/hiit/i.test(t.name)?'hiit':/筋トレ/.test(t.name)?'strength':/ストレッチ/.test(t.name)?'stretch':'other')}const presets=[{name:'HIIT',category:'hiit',prep:10,work:30,rest:15,cycleRest:30,rounds:8,cycles:1},{name:'TABATA',category:'tabata',prep:10,work:20,rest:10,cycleRest:30,rounds:8,cycles:1},{name:'筋トレ',category:'strength',prep:10,work:45,rest:30,cycleRest:30,rounds:6,cycles:1},{name:'ストレッチ',category:'stretch',prep:10,work:60,rest:15,cycleRest:30,rounds:5,cycles:1}];function showTimerTab(){show(run?'runner':'home')}function show(id){['home','editor','runner','settings','history'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.body.classList.toggle('running',id==='runner');['home','history'].forEach(x=>$('tab-'+x).classList.toggle('active',x===id||(x==='home'&&id==='runner')));if(id==='home'){renderHome();$('resumeHome').style.display=run?'block':'none';$('quickStartBtn').style.display=run?'none':'block'}if(id==='history')renderHistory();if(id==='editor')$('editorExtra').classList.toggle('hidden',!editing);if(id!=='runner')window.scrollTo(0,0)}
+function total(t){return t.prep+t.cycles*(t.rounds*t.work+(t.rounds-1)*t.rest)+(t.cycles-1)*t.cycleRest}function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}function validate(){let t={name:$('name').value.trim()||'My Workout',category:$('category').value};for(let [key,min,max] of [['prep',0,300],['work',1,3600],['rest',0,1800],['cycleRest',0,1800],['rounds',1,100],['cycles',1,50]]){let n=Number($(key).value);if(!Number.isInteger(n)||n<min||n>max){toast('数値は '+min+'〜'+max+' の整数で入力してください');return null}t[key]=n}return t}function populate(t){fields.forEach(k=>$(k).value=t[k]);updateDuration()}function updateDuration(){let vals=fields.slice(2).map(k=>Number($(k).value));if(vals.every(Number.isFinite)){let t=Object.fromEntries(fields.slice(2).map((k,i)=>[k,vals[i]]));$('duration').textContent='予定時間：約 '+fmt(total(t))}}fields.slice(2).forEach(k=>$(k).addEventListener('input',updateDuration));function editNew(t=null,id=null){editing=id;populate(t||{name:'My Workout',category:'strength',prep:10,work:30,rest:10,cycleRest:30,rounds:8,cycles:1});$('editorTitle').textContent=id?'タイマーを編集':'新しいタイマー';show('editor')}function saveEditor(){let t=validate();if(!t)return;if(editing){let i=timers.findIndex(x=>x.id===editing);if(i>=0)timers[i]={...t,id:editing}}else timers.push({...t,id:Date.now()+Math.random()});put('wt_timers',timers);show('home')}const defaultQuick={name:'クイックスタート',category:'hiit',prep:10,work:30,rest:10,cycleRest:30,rounds:8,cycles:1};function startQuick(){start({...defaultQuick,...get('wt_last',{})})}function startEditor(){let t=validate();if(t)start(t)}function renderHome(){
+const q={...defaultQuick,...get('wt_last',{})};
+$('quickNum').textContent=q.work;$('quickMeta').textContent='休憩 '+q.rest+'秒 ・ '+q.rounds+'ラウンド'+(q.cycles>1?' × '+q.cycles+'サイクル':'')+' ・ 約'+Math.max(1,Math.round(total(q)/60))+'分';
+const row=(t,start,extra)=>`<div class="item"><div class="grow"><b>${esc(t.name)}</b><small>運動${t.work}秒 ・ 休憩${t.rest}秒 ・ ${t.rounds}回${t.cycles>1?' × '+t.cycles+'サイクル':''} ・ 約${Math.max(1,Math.round(total(t)/60))}分</small></div>${extra||''}<button class="btn small" onclick="${start}">開始</button></div>`;
+$('presets').innerHTML=presets.map((t,i)=>row(t,`start(presets[${i}])`)).join('');
+$('saved').innerHTML=timers.length?timers.map((t,i)=>row(t,`start(timers[${i}])`,`<button class="text sm" onclick="editNew(timers[${i}],timers[${i}].id)">編集</button>`)).join(''):'<p class="dim empty">保存したタイマーはまだありません。</p>'}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function duplicate(i){timers.push({...timers[i],id:Date.now()+Math.random(),name:timers[i].name+' コピー'});put('wt_timers',timers);renderHome()}function move(i,d){let j=i+d;if(j<0||j>=timers.length)return;[timers[i],timers[j]]=[timers[j],timers[i]];put('wt_timers',timers);renderHome()}function removeTimer(i){if(confirm('このタイマーを削除しますか？')){timers.splice(i,1);put('wt_timers',timers);renderHome()}}
+function segments(t){let a=[];if(t.prep)a.push({type:'prep',seconds:t.prep,r:1,c:1});for(let c=1;c<=t.cycles;c++){for(let r=1;r<=t.rounds;r++){a.push({type:'work',seconds:t.work,r,c});if(r<t.rounds&&t.rest)a.push({type:'rest',seconds:t.rest,r,c})}if(c<t.cycles&&t.cycleRest)a.push({type:'cycleRest',seconds:t.cycleRest,r:t.rounds,c})}return a}function start(t){ensureAudio();if(run){askConfirm('いまのタイマーを終了して、新しく始めますか？',()=>{finish(false);start(t)},'始める');return}put('wt_last',t);let a=segments(t);run={t:{...t},a,i:0,left:a[0].seconds,deadline:performance.now()+a[0].seconds*1000,paused:false,started:Date.now(),completed:0,lastSecond:null};$('runName').textContent=t.name;show('runner');announce();clearInterval(tick);tick=setInterval(update,100);update()}function update(){if(!run)return;if(!run.paused){let now=performance.now();while(run&&now>=run.deadline){run.completed+=run.a[run.i].seconds;run.i++;if(run.i>=run.a.length){finish(true);return}run.deadline+=run.a[run.i].seconds*1000;announce()}run.left=Math.max(0,(run.deadline-now)/1000);let second=Math.ceil(run.left);if(second!==run.lastSecond){run.lastSecond=second;if(second>0&&second<=5){if($('tickOn').checked)tickSound();if($('countdownVoice').checked&&second<=3)speak(String(second))}}}renderRun()}function renderRun(){if(!run)return;const s=run.a[run.i],labels={prep:'準備',work:'運動',rest:'休憩',cycleRest:'サイクル間休憩'};
+document.body.dataset.phase=s.type;document.body.classList.toggle('paused',run.paused);
+$('phase').textContent=labels[s.type];$('clock').textContent=fmt(run.left);
+const nx=run.a[run.i+1];$('phaseSub').textContent=nx?'次は '+labels[nx.type]+' '+nx.seconds+'秒':'これが最後です';
+$('roundStat').textContent=s.r+' / '+run.t.rounds;$('cycleStat').textContent=s.c+' / '+run.t.cycles;$('cycleBox').style.display=run.t.cycles>1?'':'none';
+const all=run.a.reduce((x,y)=>x+y.seconds,0),future=run.a.slice(run.i+1).reduce((x,y)=>x+y.seconds,0),remaining=run.left+future;
+$('totalRemaining').textContent=fmt(remaining);$('progressBar').style.width=Math.min(100,100*(1-remaining/all))+'%';
+$('pauseBtn').textContent=run.paused?'再開':'一時停止'}
+function extend(){if(!run)return;run.a[run.i]={...run.a[run.i],seconds:run.a[run.i].seconds+10};if(run.paused)run.left+=10;else run.deadline+=10000;renderRun()}
+function dupEditing(){const i=timers.findIndex(x=>x.id===editing);if(i<0)return;duplicate(i);show('home');toast('複製しました')}
+function delEditing(){const i=timers.findIndex(x=>x.id===editing);if(i<0)return;askConfirm('このタイマーを削除しますか？',()=>{timers.splice(i,1);put('wt_timers',timers);show('home')},'削除')}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function announce(){if(!run)return;let s=run.a[run.i],en=$('language').value==='en',msg=s.type==='prep'?(en?'Get ready':'準備してください'):s.type==='work'?(en?'Start':'スタート'):s.type==='rest'?(en?'Rest':'休憩です'):(en?'Cycle break':'サイクル間休憩');beep();vibrate();speak(msg);run.lastSecond=null}function togglePause(){if(!run)return;if(run.paused){run.deadline=performance.now()+run.left*1000;run.paused=false}else{run.left=Math.max(0,(run.deadline-performance.now())/1000);run.paused=true}renderRun()}function skip(){if(!run)return;run.i++;if(run.i>=run.a.length){finish(false);return}run.left=run.a[run.i].seconds;run.deadline=performance.now()+run.left*1000;announce();renderRun()}function previous(){if(!run)return;run.i=Math.max(0,run.i-1);run.left=run.a[run.i].seconds;run.deadline=performance.now()+run.left*1000;announce();renderRun()}function resetRun(){if(!run)return;askConfirm('タイマーを最初からやり直しますか？',()=>{if(!run)return;run.i=0;run.left=run.a[0].seconds;run.deadline=performance.now()+run.left*1000;run.paused=false;announce();renderRun()})}function finish(done){if(!run)return;let t=run.t,elapsed=Math.max(0,Math.floor((Date.now()-run.started)/1000));history.unshift({name:t.name,category:categoryOf(t),date:new Date().toLocaleString(),dateKey:localDateKey(new Date()),seconds:elapsed,done,rounds:done?t.rounds:run.a[run.i]?.r||0,cycles:done?t.cycles:run.a[run.i]?.c||0});history=history.slice(0,200);put('wt_history',history);run=null;clearInterval(tick);if(done){beep();speak($('language').value==='en'?'Workout complete':'トレーニング完了');calendarDate=new Date();calendarDate.setDate(1);selectedDay=localDateKey(new Date());show('history');setTimeout(()=>toast('完了しました。カレンダーに記録しました'),50)}else show('home')}function exitRun(){if(run)askConfirm('トレーニングを終了しますか？',()=>finish(false))}let pendingConfirm=null;function askConfirm(message,callback,label){pendingConfirm=callback;$('confirmOk').textContent=label||'終了';$('confirmText').textContent=message;$('confirmOverlay').classList.remove('hidden')}function resolveConfirm(ok){$('confirmOverlay').classList.add('hidden');let cb=pendingConfirm;pendingConfirm=null;if(ok&&cb)cb()}function localDateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function historyDateKey(h){if(h.dateKey)return h.dateKey;let d=new Date(h.date);return Number.isNaN(d.getTime())?'':localDateKey(d)}
+let calendarDate=new Date(),selectedDay=localDateKey(new Date());calendarDate.setDate(1);
+function changeMonth(delta){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+delta,1);selectedDay='';renderHistory()}
+function selectCalendarDay(key){selectedDay=key;renderHistory()}
+function renderHistory(){
+ const y=calendarDate.getFullYear(),m=calendarDate.getMonth(),start=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=localDateKey(new Date());
+ const done=history.filter(h=>h.done===true),byDay={};done.forEach(h=>{const k=historyDateKey(h);(byDay[k]??=[]).push(h)});
+ const prefix=`${y}-${String(m+1).padStart(2,'0')}-`;
+ $('calendarMonth').textContent=`${y}年 ${m+1}月`;
+ $('monthWorkouts').textContent=done.filter(h=>historyDateKey(h).startsWith(prefix)).length;
+ let streak=0,d=new Date();d.setHours(12,0,0,0);if(!byDay[localDateKey(d)])d.setDate(d.getDate()-1);while(byDay[localDateKey(d)]){streak++;d.setDate(d.getDate()-1)}$('streakDays').textContent=streak+'日';$('monthTime').textContent=Math.round(done.filter(h=>historyDateKey(h).startsWith(prefix)).reduce((a,h)=>a+(h.seconds||0),0)/60)+'分';
+ $('categoryLegend').innerHTML=Object.values(CATEGORIES).map(c=>`<span><i class="category-dot" style="background:${c.color}"></i>${c.label}</span>`).join('');
+ let html=['日','月','火','水','木','金','土'].map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<start;i++)html+='<div></div>';
+ for(let day=1;day<=days;day++){
+  let key=prefix+String(day).padStart(2,'0'),entries=byDay[key]||[],cats=[...new Set(entries.map(categoryOf))];
+  let dots=cats.map(k=>`<i class="category-dot" style="background:${CATEGORIES[k].color}"></i>`).join('');
+  html+=`<button class="cal-day ${entries.length?'achieved':''} ${key===today?'today':''} ${key===selectedDay?'selected':''}" onclick="selectCalendarDay('${key}')" aria-label="${day}日 ${entries.length}回完了"><span>${day}</span><span class="category-dots">${dots}</span></button>`;
+ }
+ $('calendarGrid').innerHTML=html;
+ let entries=history.filter(h=>historyDateKey(h)===selectedDay),completed=entries.filter(h=>h.done);
+ $('calendarDayDetails').innerHTML=selectedDay?`<strong>${selectedDay.replaceAll('-','/')} ・ 完了 ${completed.length}回</strong>`+(entries.length?entries.map(h=>{let c=CATEGORIES[categoryOf(h)];return `<div class="day-entry"><span><i class="category-dot" style="background:${c.color}"></i> ${esc(h.name)} <small>(${c.label})</small></span><b class="entry-tag">${h.done?'○ 完了':'途中終了'}</b></div>`}).join(''):'<p>この日の記録はありません。</p>'): '<p>日付を押すと、完了したトレーニングと回数を確認できます。</p>';
+}
+
+function playEffect(short=false){
+ if(!$('soundOn').checked)return;
+ const type=$('soundType').value;
+ const patterns={
+ digital:[[880,0,.09,'square'],[1320,.13,.10,'square']],
+ arcade:[[1050,0,.07,'square'],[1450,.09,.07,'square'],[1750,.18,.10,'square']],
+ pulse:[[440,0,.16,'sine'],[550,.20,.16,'sine']],
+ retro:[[660,0,.09,'triangle'],[990,.12,.09,'square'],[660,.24,.09,'triangle']],
+ alert:[[1200,0,.10,'sawtooth'],[800,.14,.10,'sawtooth'],[1200,.28,.10,'sawtooth']]
+ };
+ const notes=patterns[type]||patterns.digital;
+ (short?[notes[0]]:notes).forEach(([f,delay,d,wave])=>setTimeout(()=>tone(f,d,short?.19:.27,wave),delay*1000));
+}
+function beep(){playEffect(false)}
+function previewSound(){ensureAudio();playEffect(false)}
+function vibrate(){if($('vibration').checked&&navigator.vibrate)navigator.vibrate([100,50,100])}function speak(msg){if(!$('voiceOn').checked||!('speechSynthesis'in window))return;let u=new SpeechSynthesisUtterance(msg);u.lang=$('language').value==='en'?'en-US':'ja-JP';u.rate=Number($('voiceRate').value);let vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith($('language').value));if(vs.length){let preferred=vs.find(v=>new RegExp($('voiceType').value==='female'?'female|woman|kyoko|haruka|samantha|zira':'male|man|ichiro|otoya|david','i').test(v.name));u.voice=preferred||vs[0]}speechSynthesis.cancel();speechSynthesis.speak(u)}function saveSettings(){let settings={};['soundOn','soundType','volume','voiceOn','voiceType','voiceRate','countdownVoice','tickOn','vibration','light','language'].forEach(k=>settings[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);put('wt_settings',settings);document.body.classList.toggle('light',$('light').checked);show(run?'runner':'home')}function ensureAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}catch{return null}}
+function tone(f,d=.14,vol=.18,kind='sine'){let ctx=ensureAudio();if(!ctx)return;try{let o=ctx.createOscillator(),g=ctx.createGain(),now=ctx.currentTime;o.type=kind;o.frequency.setValueAtTime(f,now);let level=Math.max(.0001,vol*Number($('volume').value)/100);g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(level,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+d);o.connect(g).connect(ctx.destination);o.start(now);o.stop(now+d+.02)}catch{}}
+function tickSound(){playEffect(true)}
+let settings=get('wt_settings',{});Object.entries(settings).forEach(([k,v])=>{if($(k)){if($(k).type==='checkbox')$(k).checked=v;else $(k).value=v}});document.body.classList.toggle('light',$('light').checked);renderHome();document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+</script></body></html>

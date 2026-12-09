@@ -8,8 +8,8 @@ android {
         applicationId 'jp.phocorin.workouttimer'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 3
+        versionName '1.2'
     }
 
     sourceSets {
@@ -20,7 +20,7 @@ android {
 }
 
 def syncWebAssets = tasks.register('syncWebAssets', Sync) {
-    from(rootProject.file('../prototype/Workout_Timer_v9.html')) { rename { 'index.html' } }
+    from(rootProject.file('../web/index.html'))
     into(layout.buildDirectory.dir('generated/webAssets'))
 }
 tasks.named('preBuild').configure { dependsOn(syncWebAssets) }

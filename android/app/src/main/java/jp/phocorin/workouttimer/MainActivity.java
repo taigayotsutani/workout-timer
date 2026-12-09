@@ -2,6 +2,8 @@ package jp.phocorin.workouttimer;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.view.WindowInsets;
@@ -14,10 +16,12 @@ public class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         webView = new WebView(this);
-        webView.setBackgroundColor(0xff101010);
+        webView.setBackgroundColor(0xff17182d);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(false);
         webView.getSettings().setBlockNetworkLoads(true);
@@ -45,5 +49,18 @@ public class MainActivity extends Activity {
         } catch (java.io.IOException error) {
             throw new IllegalStateException("ゲーム画面を読み込めませんでした", error);
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Home -> exit app; runner -> ask to end (in-page dialog); other tabs -> back to home.
+        webView.evaluateJavascript("(function(){var h=document.getElementById('home');var r=document.getElementById('runner');"
+                + "if(!h.classList.contains('hidden'))return 'exit';"
+                + "if(!r.classList.contains('hidden')){exitRun();return 'run';}"
+                + "show('home');return 'ok';})()", new ValueCallback<String>() {
+            @Override public void onReceiveValue(String value) {
+                if (value != null && value.contains("exit")) finish();
+            }
+        });
     }
 }
